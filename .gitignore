@@ -1,0 +1,26 @@
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go workspace
+go.work
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Project specific local files
+*.dat
+req*.json
+protoc.zip
+protoc/
+
+# Agent
+.agent/
