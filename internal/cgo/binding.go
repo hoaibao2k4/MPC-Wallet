@@ -32,6 +32,7 @@ package cgo
 #include <cbmpc/c_api/schnorr_mp.h>
 #include <cbmpc/c_api/tdh2.h>
 #include <cbmpc/c_api/hd_keyset_ecdsa_2p.h>
+#include <cbmpc/c_api/hd_keyset_eddsa_2p.h>
 
 extern cbmpc_error_t goTransportSend(void* ctx, int32_t receiver, uint8_t* data, int size);
 extern cbmpc_error_t goTransportReceive(void* ctx, int32_t sender, cmem_t* out_msg);
@@ -1977,6 +1978,99 @@ func HDKeysetECDSA2PExtractRootPublicKeyCompressed(keysetBlob []byte) ([]byte, e
 	defer cleanup()
 	var out C.cmem_t
 	if err := codeError("cbmpc_hd_keyset_ecdsa_2p_extract_root_public_key_compressed", C.cbmpc_hd_keyset_ecdsa_2p_extract_root_public_key_compressed(in, &out)); err != nil {
+		freeCmem(out)
+		return nil, err
+	}
+	return cmemToBytesAndFree(out), nil
+}
+
+// -------------------------------
+// HD Keyset EdDSA-2P (requires public C API hd_keyset_eddsa_2p)
+// -------------------------------
+
+func HDKeysetEdDSA2PDKG(ctx context.Context, job Job2P, curve CurveID) ([]byte, error) {
+	var out C.cmem_t
+	err := with2PCJob(ctx, job, func(jobPtr *C.cbmpc_2pc_job_t) error {
+		return codeError("cbmpc_hd_keyset_eddsa_2p_dkg", C.cbmpc_hd_keyset_eddsa_2p_dkg(jobPtr, C.cbmpc_curve_id_t(curve), &out))
+	})
+	if err != nil {
+		freeCmem(out)
+		return nil, err
+	}
+	return cmemToBytesAndFree(out), nil
+}
+
+func HDKeysetEdDSA2PRefresh(ctx context.Context, job Job2P, keysetBlob []byte) ([]byte, error) {
+	var out C.cmem_t
+	kb, cleanup, err := bytesToOwnedCmem(keysetBlob)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+	err = with2PCJob(ctx, job, func(jobPtr *C.cbmpc_2pc_job_t) error {
+		return codeError("cbmpc_hd_keyset_eddsa_2p_refresh", C.cbmpc_hd_keyset_eddsa_2p_refresh(jobPtr, kb, &out))
+	})
+	if err != nil {
+		freeCmem(out)
+		return nil, err
+	}
+	return cmemToBytesAndFree(out), nil
+}
+
+func HDKeysetEdDSA2PDeriveEdDSA2PKeys(ctx context.Context, job Job2P, keysetBlob []byte,
+	hardened []uint32, nonHardened [][]uint32, sidIn []byte) ([]byte, [][]byte, error) {
+
+	var sidOut C.cmem_t
+	var blobsOut C.cmems_t
+
+	kb, kbc, err := bytesToOwnedCmem(keysetBlob)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer kbc()
+
+	hp, hpc, err := pathToCmem(hardened)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer hpc()
+
+	nh, nhc, err := pathsToCmems(nonHardened)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer nhc()
+
+	sidm, sidc, err := bytesToOwnedCmem(sidIn)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer sidc()
+
+	err = with2PCJob(ctx, job, func(jobPtr *C.cbmpc_2pc_job_t) error {
+		return codeError("cbmpc_hd_keyset_eddsa_2p_derive_eddsa_2p_keys",
+			C.cbmpc_hd_keyset_eddsa_2p_derive_eddsa_2p_keys(jobPtr, kb, hp, nh, sidm, &sidOut, &blobsOut))
+	})
+	if err != nil {
+		freeCmem(sidOut)
+		C.cbmpc_cmems_free(blobsOut)
+		return nil, nil, err
+	}
+
+	sid := cmemToBytesAndFree(sidOut)
+	blobs, _ := cmemsToByteSlices(blobsOut)
+	C.cbmpc_cmems_free(blobsOut)
+	return sid, blobs, nil
+}
+
+func HDKeysetEdDSA2PExtractRootPublicKeyCompressed(keysetBlob []byte) ([]byte, error) {
+	in, cleanup, err := bytesToOwnedCmem(keysetBlob)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+	var out C.cmem_t
+	if err := codeError("cbmpc_hd_keyset_eddsa_2p_extract_root_public_key_compressed", C.cbmpc_hd_keyset_eddsa_2p_extract_root_public_key_compressed(in, &out)); err != nil {
 		freeCmem(out)
 		return nil, err
 	}

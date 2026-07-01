@@ -24,3 +24,5 @@ protoc/
 
 # Agent
 .agent/
+
+test_api.ps1

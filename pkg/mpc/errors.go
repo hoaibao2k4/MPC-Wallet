@@ -212,7 +212,11 @@ func isKeyShareOperation(op string) bool {
 	case "HDKeysetECDSA2PDKG",
 		"HDKeysetECDSA2PRefresh",
 		"HDKeysetECDSA2PDeriveECDSA2PKeys",
-		"HDKeysetECDSA2PExtractRootPublicKeyCompressed":
+		"HDKeysetECDSA2PExtractRootPublicKeyCompressed",
+		"HDKeysetEdDSA2PDKG",
+		"HDKeysetEdDSA2PRefresh",
+		"HDKeysetEdDSA2PDeriveEdDSA2PKeys",
+		"HDKeysetEdDSA2PExtractRootPublicKeyCompressed":
 		return true
 	default:
 		return false

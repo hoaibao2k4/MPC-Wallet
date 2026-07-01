@@ -77,9 +77,8 @@ func (s *MpcGrpcController) SessionStream(stream mpcpb.MPCService_SessionStreamS
 		return s.mpcService.ExecuteSign(stream.Context(), job, walletID, req.MsgHash)
 
 	// ---- New 3-Party Sessions ----
-	case "3PARTY_DKG":
-		// Client requests the coordinator to run 3-party DKG
-		shareID, ethAddress, err := s.mpcService.Execute3PartyDKG(stream.Context(), userID, walletID, "secp256k1")
+	case "3PARTY_DKG", "2PARTY_DKG":
+		shareID, ethAddress, err := s.mpcService.Execute2PartyDKG(stream.Context(), userID, walletID, "secp256k1")
 		if err != nil {
 			return err
 		}
@@ -94,12 +93,9 @@ func (s *MpcGrpcController) SessionStream(stream mpcpb.MPCService_SessionStreamS
 		data, _ := json.Marshal(payload)
 		return stream.Send(&mpcpb.MPCMessage{Data: data})
 
-	case "3PARTY_REFRESH":
-		// Client requests the coordinator to run a key refresh (assign co-signer)
-		// req.UserId contains walletID, req.MsgHash contains oldShareID as bytes
+	case "3PARTY_REFRESH", "2PARTY_REFRESH":
 		oldShareID := string(req.MsgHash)
 		if oldShareID == "" {
-			// Use the first share if not specified
 			var err error
 			oldShareID, err = s.mpcService.GetFirstShareID(walletID)
 			if err != nil {
@@ -107,7 +103,7 @@ func (s *MpcGrpcController) SessionStream(stream mpcpb.MPCService_SessionStreamS
 			}
 		}
 
-		newShareID, err := s.mpcService.Execute3PartyRefresh(stream.Context(), walletID, oldShareID)
+		newShareID, err := s.mpcService.Execute2PartyRefresh(stream.Context(), walletID, oldShareID)
 		if err != nil {
 			return err
 		}
@@ -118,11 +114,9 @@ func (s *MpcGrpcController) SessionStream(stream mpcpb.MPCService_SessionStreamS
 		data, _ := json.Marshal(payload)
 		return stream.Send(&mpcpb.MPCMessage{Data: data})
 
-	case "3PARTY_SIGN":
-		// Client requests the coordinator to run 3-party signing
+	case "3PARTY_SIGN", "2PARTY_SIGN":
 		shareID := string(firstMsg.Data)
 		if shareID == "" {
-			// Use the latest share if not specified
 			var err error
 			shareID, err = s.mpcService.GetLatestShareID(walletID)
 			if err != nil {
@@ -130,7 +124,7 @@ func (s *MpcGrpcController) SessionStream(stream mpcpb.MPCService_SessionStreamS
 			}
 		}
 
-		sigDER, pubKey, err := s.mpcService.Execute3PartySign(stream.Context(), walletID, shareID, req.MsgHash)
+		sigDER, pubKey, err := s.mpcService.Execute2PartySign(stream.Context(), walletID, shareID, req.MsgHash)
 		if err != nil {
 			return err
 		}
@@ -145,33 +139,101 @@ func (s *MpcGrpcController) SessionStream(stream mpcpb.MPCService_SessionStreamS
 		data, _ := json.Marshal(payload)
 		return stream.Send(&mpcpb.MPCMessage{Data: data})
 
+	case "HD_DKG":
+		curveType := string(firstMsg.Data)
+		if curveType == "" {
+			curveType = "secp256k1"
+		}
+		shareID, address, err := s.mpcService.ExecuteHDDKG(stream.Context(), userID, walletID, curveType)
+		if err != nil {
+			return err
+		}
+		payload := struct {
+			ShareID string `json:"share_id"`
+			Address string `json:"address"`
+		}{
+			ShareID: shareID,
+			Address: address,
+		}
+		data, _ := json.Marshal(payload)
+		return stream.Send(&mpcpb.MPCMessage{Data: data})
+
+	case "HD_REFRESH":
+		oldShareID := string(req.MsgHash)
+		if oldShareID == "" {
+			var err error
+			oldShareID, err = s.mpcService.GetFirstShareID(walletID)
+			if err != nil {
+				return err
+			}
+		}
+		newShareID, err := s.mpcService.ExecuteHDRefresh(stream.Context(), walletID, oldShareID)
+		if err != nil {
+			return err
+		}
+		payload := struct {
+			NewShareID string `json:"new_share_id"`
+		}{NewShareID: newShareID}
+		data, _ := json.Marshal(payload)
+		return stream.Send(&mpcpb.MPCMessage{Data: data})
+
+	case "HD_DERIVE":
+		fullPath := string(req.MsgHash)
+		shareID := string(firstMsg.Data)
+		if shareID == "" {
+			var err error
+			shareID, err = s.mpcService.GetLatestShareID(walletID)
+			if err != nil {
+				return err
+			}
+		}
+		newShareID, address, err := s.mpcService.ExecuteHDDerive(stream.Context(), walletID, shareID, fullPath)
+		if err != nil {
+			return err
+		}
+		payload := struct {
+			NewShareID string `json:"new_share_id"`
+			Address    string `json:"address"`
+		}{
+			NewShareID: newShareID,
+			Address:    address,
+		}
+		data, _ := json.Marshal(payload)
+		return stream.Send(&mpcpb.MPCMessage{Data: data})
+
 	// ---- P2P Relay Sessions (called by peer nodes during MPC algorithms) ----
 	case "MPC_RELAY":
-		// A peer node opened a stream to participate in an MPC session.
-		// sessionID is in req.UserId, sender index is in req.MsgHash
 		sessionID := req.UserId
 		senderIdx := 0
 		if len(req.MsgHash) > 0 {
 			fmt.Sscanf(string(req.MsgHash), "%d", &senderIdx)
 		}
 
-		// Determine session type from sessionID prefix
 		if strings.HasPrefix(sessionID, "dkg_") {
 			curveType := string(firstMsg.Data)
 			if curveType == "" {
-				curveType = "secp256k1" // Default for backward compatibility
+				curveType = "secp256k1"
 			}
-			return s.mpcService.ExecuteDKGParticipant(stream.Context(), sessionID, stream, curveType)
+			return s.mpcService.Execute2PartyDKGParticipant(stream.Context(), sessionID, stream, curveType)
 		} else if strings.HasPrefix(sessionID, "refresh_") {
-			return s.mpcService.ExecuteRefreshParticipant(stream.Context(), sessionID, stream)
+			return s.mpcService.Execute2PartyRefreshParticipant(stream.Context(), sessionID, stream)
 		} else if strings.HasPrefix(sessionID, "sign_") {
-			return s.mpcService.ExecuteSignParticipant(stream.Context(), sessionID, firstMsg.Data, stream)
+			return s.mpcService.Execute2PartySignParticipant(stream.Context(), sessionID, firstMsg.Data, stream)
+		} else if strings.HasPrefix(sessionID, "hddkg_") {
+			curveType := string(firstMsg.Data)
+			if curveType == "" {
+				curveType = "secp256k1"
+			}
+			return s.mpcService.ExecuteHDDKGParticipant(stream.Context(), sessionID, stream, curveType)
+		} else if strings.HasPrefix(sessionID, "hdrefresh_") {
+			return s.mpcService.ExecuteHDRefreshParticipant(stream.Context(), sessionID, stream)
+		} else if strings.HasPrefix(sessionID, "hdderive_") {
+			return s.mpcService.ExecuteHDDeriveParticipant(stream.Context(), sessionID, firstMsg.Data, stream)
 		}
 
 		return fmt.Errorf("unknown MPC_RELAY session: %s", sessionID)
 
 	case "LIST_SHARES":
-		// Return all share IDs for a wallet
 		shareIDs, err := s.mpcService.ListShareIDs(walletID)
 		if err != nil {
 			return err

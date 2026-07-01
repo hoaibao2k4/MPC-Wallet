@@ -59,6 +59,9 @@ func main() {
 			r.POST("/transaction", restController.Transaction)
 			r.POST("/assign-cosigner", restController.AssignCoSigner)
 			r.POST("/recover", restController.RecoverWallet)
+			r.POST("/hd/create-wallet", restController.CreateHDWallet)
+			r.POST("/hd/derive", restController.DeriveHDWallet)
+			r.POST("/hd/transaction", restController.SignHDTransaction)
 
 			restAddr := fmt.Sprintf(":%s", cfg.RESTPort)
 			log.Printf("REST API Server đang chạy tại cổng %s...", restAddr)

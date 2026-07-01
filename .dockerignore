@@ -19,6 +19,8 @@ third_party/cb-mpc/tests/dudect/
 third_party/cb-mpc/vendors/github-action-benchmark/
 third_party/cb-mpc/vendors/google-benchmark/docs/
 third_party/cb-mpc/vendors/googletest/docs/
+third_party/cb-mpc/build/
+third_party/cb-mpc/lib/
 
 # Unneeded for linux docker build
 protoc/bin/protoc.exe

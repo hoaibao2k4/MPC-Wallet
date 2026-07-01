@@ -1,42 +1,11 @@
 services:
-  db1:
+  db:
     image: mysql:8.0
-    container_name: mpc-mysql-1
+    container_name: mpc-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mpc
-    ports:
-      - "3306:3306"
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-  db2:
-    image: mysql:8.0
-    container_name: mpc-mysql-2
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mpc
     ports:
       - "3307:3306"
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-  db3:
-    image: mysql:8.0
-    container_name: mpc-mysql-3
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mpc
-    ports:
-      - "3308:3306"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
       interval: 5s
@@ -47,31 +16,21 @@ services:
   liquibase1:
     image: liquibase/liquibase:4.20
     container_name: mpc-liquibase-1
-    command: --changelog-file=/liquibase/changelog/db.changelog-master.xml --url=jdbc:mariadb://db1:3306/mpc --driver=org.mariadb.jdbc.Driver --username=root --password=root --classpath=/liquibase/internal/lib/mariadb-java-client.jar update
+    command: --search-path=/liquibase/changelog --changelog-file=db.changelog-master.xml --url="jdbc:mariadb://db:3306/mpc_node1?createDatabaseIfNotExist=true" --driver=org.mariadb.jdbc.Driver --username=root --password=root --classpath=/liquibase/internal/lib/mariadb-java-client.jar update
     volumes:
       - ./db/changelog:/liquibase/changelog
     depends_on:
-      db1:
+      db:
         condition: service_healthy
 
   liquibase2:
     image: liquibase/liquibase:4.20
     container_name: mpc-liquibase-2
-    command: --changelog-file=/liquibase/changelog/db.changelog-master.xml --url=jdbc:mariadb://db2:3306/mpc --driver=org.mariadb.jdbc.Driver --username=root --password=root --classpath=/liquibase/internal/lib/mariadb-java-client.jar update
+    command: --search-path=/liquibase/changelog --changelog-file=db.changelog-master.xml --url="jdbc:mariadb://db:3306/mpc_node2?createDatabaseIfNotExist=true" --driver=org.mariadb.jdbc.Driver --username=root --password=root --classpath=/liquibase/internal/lib/mariadb-java-client.jar update
     volumes:
       - ./db/changelog:/liquibase/changelog
     depends_on:
-      db2:
-        condition: service_healthy
-
-  liquibase3:
-    image: liquibase/liquibase:4.20
-    container_name: mpc-liquibase-3
-    command: --changelog-file=/liquibase/changelog/db.changelog-master.xml --url=jdbc:mariadb://db3:3306/mpc --driver=org.mariadb.jdbc.Driver --username=root --password=root --classpath=/liquibase/internal/lib/mariadb-java-client.jar update
-    volumes:
-      - ./db/changelog:/liquibase/changelog
-    depends_on:
-      db3:
+      db:
         condition: service_healthy
 
   server1:
@@ -82,14 +41,14 @@ services:
       - "50051:50051"
       - "8081:8080" # REST API port
     environment:
-      - MYSQL_DSN=root:root@tcp(db1:3306)/mpc?charset=utf8mb4&parseTime=True&loc=Local
+      - MYSQL_DSN=root:root@tcp(db:3306)/mpc_node1?charset=utf8mb4&parseTime=True&loc=Local
       - PORT=50051
       - NODE_ID=node_1
-      - PEER_SERVERS=server2:50051,server3:50051
+      - PEER_SERVERS=server2:50051
       - ENABLE_REST_API=true
       - REST_PORT=8080
     depends_on:
-      db1:
+      db:
         condition: service_healthy
       liquibase1:
         condition: service_completed_successfully
@@ -101,29 +60,12 @@ services:
     ports:
       - "50052:50051"
     environment:
-      - MYSQL_DSN=root:root@tcp(db2:3306)/mpc?charset=utf8mb4&parseTime=True&loc=Local
+      - MYSQL_DSN=root:root@tcp(db:3306)/mpc_node2?charset=utf8mb4&parseTime=True&loc=Local
       - PORT=50051
       - NODE_ID=node_2
-      - PEER_SERVERS=server1:50051,server3:50051
+      - PEER_SERVERS=server1:50051
     depends_on:
-      db2:
+      db:
         condition: service_healthy
       liquibase2:
-        condition: service_completed_successfully
-
-  server3:
-    build: .
-    container_name: mpc-server-3
-    command: ["make", "run-server"]
-    ports:
-      - "50053:50051"
-    environment:
-      - MYSQL_DSN=root:root@tcp(db3:3306)/mpc?charset=utf8mb4&parseTime=True&loc=Local
-      - PORT=50051
-      - NODE_ID=node_3
-      - PEER_SERVERS=server1:50051,server2:50051
-    depends_on:
-      db3:
-        condition: service_healthy
-      liquibase3:
         condition: service_completed_successfully
