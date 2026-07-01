@@ -23,7 +23,8 @@ if [ ! -f "vendors/secp256k1/include/secp256k1.h" ]; then
 fi
 
 # Build OpenSSL if missing (cb-mpc default expects 3.6.1 layout).
-if [ ! -f "$CBMPC_OPENSSL_ROOT/lib/libcrypto.a" ] && [ ! -f "$CBMPC_OPENSSL_ROOT/lib64/libcrypto.a" ]; then
+OPENSSL_MARKER="$CBMPC_OPENSSL_ROOT/.built-by-mpc-wallet"
+if [ ! -f "$CBMPC_OPENSSL_ROOT/lib/libcrypto.a" ] && [ ! -f "$CBMPC_OPENSSL_ROOT/lib64/libcrypto.a" ] && [ ! -f "$OPENSSL_MARKER" ]; then
     echo "OpenSSL static library not found at $CBMPC_OPENSSL_ROOT, building..."
     if [[ "${OSTYPE:-}" == "darwin"* ]]; then
         if [[ $(uname -m) == "arm64" ]]; then
@@ -34,11 +35,13 @@ if [ ! -f "$CBMPC_OPENSSL_ROOT/lib/libcrypto.a" ] && [ ! -f "$CBMPC_OPENSSL_ROOT
     elif [[ "${OSTYPE:-linux-gnu}" == "linux-gnu"* || "${OSTYPE:-}" == "linux"* ]]; then
         bash "$REPO_ROOT/scripts/openssl/build-static-openssl-linux.sh"
     fi
+    touch "$OPENSSL_MARKER" || true
 fi
 
 # Build cb-mpc library
 echo "Building cb-mpc library..."
-BUILD_TYPE="$BUILD_TYPE" make build
+# Use build-no-test to skip heavy gtest/benchmark compilation (only the core lib + public headers are needed for CGO)
+BUILD_TYPE="$BUILD_TYPE" make build-no-test || BUILD_TYPE="$BUILD_TYPE" make build
 
 # Install public headers + library for FFI/CGO consumers.
 echo "Installing cb-mpc public artifacts..."

@@ -31,6 +31,7 @@ package cgo
 #include <cbmpc/c_api/schnorr_2p.h>
 #include <cbmpc/c_api/schnorr_mp.h>
 #include <cbmpc/c_api/tdh2.h>
+#include <cbmpc/c_api/hd_keyset_ecdsa_2p.h>
 
 extern cbmpc_error_t goTransportSend(void* ctx, int32_t receiver, uint8_t* data, int size);
 extern cbmpc_error_t goTransportReceive(void* ctx, int32_t sender, cmem_t* out_msg);
@@ -1814,6 +1815,172 @@ func ECDSA2PAttachPrivateScalar(publicKeyBlob []byte, privateScalar []byte, publ
 		return nil, err
 	}
 	return cmemToBytesAndFree(outKeyBlob), nil
+}
+
+// -------------------------------
+// HD Keyset ECDSA-2P (requires public C API hd_keyset_ecdsa_2p)
+// -------------------------------
+
+func HDKeysetECDSA2PDKG(ctx context.Context, job Job2P, curve CurveID) ([]byte, error) {
+	var out C.cmem_t
+	err := with2PCJob(ctx, job, func(jobPtr *C.cbmpc_2pc_job_t) error {
+		return codeError("cbmpc_hd_keyset_ecdsa_2p_dkg", C.cbmpc_hd_keyset_ecdsa_2p_dkg(jobPtr, C.cbmpc_curve_id_t(curve), &out))
+	})
+	if err != nil {
+		freeCmem(out)
+		return nil, err
+	}
+	return cmemToBytesAndFree(out), nil
+}
+
+func HDKeysetECDSA2PRefresh(ctx context.Context, job Job2P, keysetBlob []byte) ([]byte, error) {
+	var out C.cmem_t
+	kb, cleanup, err := bytesToOwnedCmem(keysetBlob)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+	err = with2PCJob(ctx, job, func(jobPtr *C.cbmpc_2pc_job_t) error {
+		return codeError("cbmpc_hd_keyset_ecdsa_2p_refresh", C.cbmpc_hd_keyset_ecdsa_2p_refresh(jobPtr, kb, &out))
+	})
+	if err != nil {
+		freeCmem(out)
+		return nil, err
+	}
+	return cmemToBytesAndFree(out), nil
+}
+
+// pathToCmem encodes []uint32 as little-endian bytes (multiple of 4).
+func pathToCmem(indices []uint32) (C.cmem_t, func(), error) {
+	if len(indices) == 0 {
+		return C.cmem_t{}, func() {}, nil
+	}
+	size := len(indices) * 4
+	buf := C.cbmpc_malloc(C.size_t(size))
+	if buf == nil {
+		return C.cmem_t{}, nil, fmt.Errorf("failed to alloc path cmem")
+	}
+	dst := unsafe.Slice((*byte)(buf), size)
+	for i, v := range indices {
+		dst[i*4+0] = byte(v)
+		dst[i*4+1] = byte(v >> 8)
+		dst[i*4+2] = byte(v >> 16)
+		dst[i*4+3] = byte(v >> 24)
+	}
+	mem := C.cmem_t{data: (*C.uint8_t)(buf), size: C.int(size)}
+	return mem, func() { C.cbmpc_cmem_free(mem) }, nil
+}
+
+func pathsToCmems(paths [][]uint32) (C.cmems_t, func(), error) {
+	if len(paths) == 0 {
+		return C.cmems_t{}, func() {}, nil
+	}
+	// Build list of cmems then pack into cmems_t using alloc style similar to util
+	// For simplicity we allocate one big buffer + sizes.
+	total := 0
+	sizes := make([]C.int, len(paths))
+	for i, p := range paths {
+		sz := len(p) * 4
+		sizes[i] = C.int(sz)
+		total += sz
+	}
+	dataBuf := C.cbmpc_malloc(C.size_t(total))
+	if dataBuf == nil && total > 0 {
+		return C.cmems_t{}, nil, fmt.Errorf("alloc paths data failed")
+	}
+	sizeBuf := C.malloc(C.size_t(len(paths) * 4))
+	if sizeBuf == nil {
+		C.cbmpc_free(dataBuf)
+		return C.cmems_t{}, nil, fmt.Errorf("alloc sizes failed")
+	}
+	csizes := (*C.int)(sizeBuf)
+	for i, s := range sizes {
+		*(*C.int)(unsafe.Pointer(uintptr(unsafe.Pointer(csizes)) + uintptr(i*4))) = s
+	}
+
+	offset := 0
+	for _, p := range paths {
+		for _, v := range p {
+			*(*byte)(unsafe.Pointer(uintptr(dataBuf) + uintptr(offset+0))) = byte(v)
+			*(*byte)(unsafe.Pointer(uintptr(dataBuf) + uintptr(offset+1))) = byte(v >> 8)
+			*(*byte)(unsafe.Pointer(uintptr(dataBuf) + uintptr(offset+2))) = byte(v >> 16)
+			*(*byte)(unsafe.Pointer(uintptr(dataBuf) + uintptr(offset+3))) = byte(v >> 24)
+			offset += 4
+		}
+	}
+
+	mems := C.cmems_t{
+		count: C.int(len(paths)),
+		data:  (*C.uint8_t)(dataBuf),
+		sizes: csizes,
+	}
+	cleanup := func() {
+		if dataBuf != nil {
+			C.cbmpc_free(dataBuf)
+		}
+		C.free(sizeBuf)
+	}
+	return mems, cleanup, nil
+}
+
+func HDKeysetECDSA2PDeriveECDSA2PKeys(ctx context.Context, job Job2P, keysetBlob []byte,
+	hardened []uint32, nonHardened [][]uint32, sidIn []byte) ([]byte, [][]byte, error) {
+
+	var sidOut C.cmem_t
+	var blobsOut C.cmems_t
+
+	kb, kbc, err := bytesToOwnedCmem(keysetBlob)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer kbc()
+
+	hp, hpc, err := pathToCmem(hardened)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer hpc()
+
+	nh, nhc, err := pathsToCmems(nonHardened)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer nhc()
+
+	sidm, sidc, err := bytesToOwnedCmem(sidIn)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer sidc()
+
+	err = with2PCJob(ctx, job, func(jobPtr *C.cbmpc_2pc_job_t) error {
+		return codeError("cbmpc_hd_keyset_ecdsa_2p_derive_ecdsa_2p_keys",
+			C.cbmpc_hd_keyset_ecdsa_2p_derive_ecdsa_2p_keys(jobPtr, kb, hp, nh, sidm, &sidOut, &blobsOut))
+	})
+	if err != nil {
+		freeCmem(sidOut)
+		C.cbmpc_cmems_free(blobsOut)
+		return nil, nil, err
+	}
+
+	sid := cmemToBytesAndFree(sidOut)
+	blobs, _ := cmemsToByteSlices(blobsOut) // reuse existing helper
+	C.cbmpc_cmems_free(blobsOut)
+	return sid, blobs, nil
+}
+
+func HDKeysetECDSA2PExtractRootPublicKeyCompressed(keysetBlob []byte) ([]byte, error) {
+	in, cleanup, err := bytesToOwnedCmem(keysetBlob)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+	var out C.cmem_t
+	if err := codeError("cbmpc_hd_keyset_ecdsa_2p_extract_root_public_key_compressed", C.cbmpc_hd_keyset_ecdsa_2p_extract_root_public_key_compressed(in, &out)); err != nil {
+		freeCmem(out)
+		return nil, err
+	}
+	return cmemToBytesAndFree(out), nil
 }
 
 // -------------------------------

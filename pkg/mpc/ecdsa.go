@@ -189,3 +189,50 @@ func ECDSAMPAttachPrivateScalar(publicKeyBlob []byte, privateScalarFixed []byte,
 	keyBlob, err := cinterop.ECDSAMPAttachPrivateScalar(publicKeyBlob, privateScalarFixed, publicShareCompressed)
 	return wrapResult1("ECDSAMPAttachPrivateScalar", keyBlob, err)
 }
+
+// -----------------------------------------------------------------------------
+// HD Keyset for ECDSA-2P (requires the public C API hd_keyset_ecdsa_2p to be present)
+// -----------------------------------------------------------------------------
+
+// HDKeysetECDSA2PDKG runs 2-party HD keyset DKG. Returns an opaque keyset blob.
+func HDKeysetECDSA2PDKG(ctx context.Context, job Job2P, curve Curve) ([]byte, error) {
+	cgoJob, err := toCGOJob2P(job)
+	if err != nil {
+		return nil, wrapPublicError("HDKeysetECDSA2PDKG", err)
+	}
+	cgoCurve, err := toCGOCurve(curve)
+	if err != nil {
+		return nil, wrapPublicError("HDKeysetECDSA2PDKG", err)
+	}
+	blob, err := cinterop.HDKeysetECDSA2PDKG(ctx, cgoJob, cgoCurve)
+	return wrapResult1("HDKeysetECDSA2PDKG", blob, err)
+}
+
+// HDKeysetECDSA2PRefresh refreshes an HD keyset share.
+func HDKeysetECDSA2PRefresh(ctx context.Context, job Job2P, keysetBlob []byte) ([]byte, error) {
+	cgoJob, err := toCGOJob2P(job)
+	if err != nil {
+		return nil, wrapPublicError("HDKeysetECDSA2PRefresh", err)
+	}
+	blob, err := cinterop.HDKeysetECDSA2PRefresh(ctx, cgoJob, keysetBlob)
+	return wrapResult1("HDKeysetECDSA2PRefresh", blob, err)
+}
+
+// HDKeysetECDSA2PDeriveECDSA2PKeys derives multiple ECDSA-2P key blobs from an HD keyset.
+// hardened and nonHardened are BIP32-style child index lists (uint32).
+// The returned blobs are directly usable with ECDSA2P* functions.
+func HDKeysetECDSA2PDeriveECDSA2PKeys(ctx context.Context, job Job2P, keysetBlob []byte,
+	hardened []uint32, nonHardened [][]uint32, sidIn []byte) (sidOut []byte, ecdsaKeyBlobs [][]byte, err error) {
+	cgoJob, err := toCGOJob2P(job)
+	if err != nil {
+		return nil, nil, wrapPublicError("HDKeysetECDSA2PDeriveECDSA2PKeys", err)
+	}
+	sidOut, ecdsaKeyBlobs, err = cinterop.HDKeysetECDSA2PDeriveECDSA2PKeys(ctx, cgoJob, keysetBlob, hardened, nonHardened, sidIn)
+	return wrapResult2("HDKeysetECDSA2PDeriveECDSA2PKeys", sidOut, ecdsaKeyBlobs, err)
+}
+
+// HDKeysetECDSA2PExtractRootPublicKeyCompressed extracts the root compressed public key from a keyset blob.
+func HDKeysetECDSA2PExtractRootPublicKeyCompressed(keysetBlob []byte) ([]byte, error) {
+	pub, err := cinterop.HDKeysetECDSA2PExtractRootPublicKeyCompressed(keysetBlob)
+	return wrapResult1("HDKeysetECDSA2PExtractRootPublicKeyCompressed", pub, err)
+}

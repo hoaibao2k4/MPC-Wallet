@@ -1,0 +1,377 @@
+﻿docker : #0 building with "desktop-linux" instance using docker driver
+At line:1 char:1
++ docker build --progress=plain -t mpc-wallet . 2>&1 | Out-File -FilePa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (#0 building wit...g docker driver:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.89kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/golang:1.25.8-bookworm
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 653B done
+#3 DONE 0.0s
+
+#4 [ 1/20] FROM 
+docker.io/library/golang:1.25.8-bookworm@sha256:4557cf171e3cdf5053a298d5171b1a5f5734d920260c25f22c79e94760eb2084
+#4 resolve 
+docker.io/library/golang:1.25.8-bookworm@sha256:4557cf171e3cdf5053a298d5171b1a5f5734d920260c25f22c79e94760eb2084 0.0s 
+done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 86.52kB 0.1s done
+#5 DONE 0.1s
+
+#6 [ 4/20] COPY go.mod go.sum ./
+#6 CACHED
+
+#7 [10/20] RUN find third_party/cb-mpc/scripts/ scripts/ third_party/cb-mpc -type f ( -name "*.sh" -o -name "*.cpp" -o 
+-name "*.h" ) -exec dos2unix {} + 2>/dev/null || true
+#7 CACHED
+
+#8 [ 6/20] COPY scripts/ scripts/
+#8 CACHED
+
+#9 [11/20] RUN mkdir -p /app/tmp && chmod 1777 /app/tmp
+#9 CACHED
+
+#10 [ 3/20] WORKDIR /app
+#10 CACHED
+
+#11 [ 8/20] RUN mkdir -p third_party/cb-mpc && touch third_party/cb-mpc/.git
+#11 CACHED
+
+#12 [ 9/20] RUN make deps
+#12 CACHED
+
+#13 [12/20] RUN sed -i 's/rm -rf "\$workdir"/rm -rf "\$workdir" || true/' scripts/openssl/build-static-openssl-linux.sh
+#13 CACHED
+
+#14 [ 2/20] RUN apt-get update && apt-get install -y     cmake     build-essential     libssl-dev     git     curl     
+dos2unix     rsync     perl     && rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [ 5/20] COPY Makefile .
+#15 CACHED
+
+#16 [ 7/20] COPY third_party/ third_party/
+#16 CACHED
+
+#17 [13/20] RUN bash -c 'set +e; bash scripts/openssl/build-static-openssl-linux.sh; echo "OpenSSL build step 
+completed (any rm warnings from restricted FS ignored)"'
+#17 CACHED
+
+#18 [14/20] RUN make build-cpp
+#18 0.390 Building C++ library (this may take a few minutes)...
+#18 0.390 bash scripts/build_cpp.sh Release
+#18 0.399 Building cb-mpc C++ library (BUILD_TYPE=Release)...
+#18 0.399 OpenSSL static library not found at /usr/local/opt/openssl@3.6.1, building...
+#18 0.406 Downloading OpenSSL 3.6.1...
+#18 0.422   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+#18 0.422                                  Dload  Upload   Total   Spent    Left  Speed
+#18 0.422 
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+#18 0.809 
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+ 12 52.3M   12 6574k    0     0  4400k      0  0:00:12  0:00:01  0:00:11 7264k
+ 38 52.3M   38 20.0M    0     0  8232k      0  0:00:06  0:00:02  0:00:04 10.5M
+ 63 52.3M   63 32.9M    0     0  9672k      0  0:00:05  0:00:03  0:00:02 11.3M
+ 87 52.3M   87 45.8M    0     0  10.2M      0  0:00:05  0:00:04  0:00:01 11.7M
+100 52.3M  100 52.3M    0     0  10.5M      0  0:00:04  0:00:04 --:--:-- 11.9M
+#18 14.74 Configuring OpenSSL version 3.6.1 for target linux-x86_64
+#18 14.74 Using os-specific seed configuration
+#18 18.45 Created configdata.pm
+#18 18.45 Running configdata.pm
+#18 19.92 Created Makefile.in
+#18 19.92 Created Makefile
+#18 19.92 Created include/openssl/configuration.h
+#18 19.94 
+#18 19.94 **********************************************************************
+#18 19.94 ***                                                                ***
+#18 19.94 ***   OpenSSL has been successfully configured                     ***
+#18 19.94 ***                                                                ***
+#18 19.94 ***   If you encounter a problem while building, please open an    ***
+#18 19.94 ***   issue on GitHub <https://github.com/openssl/openssl/issues>  ***
+#18 19.94 ***   and include the output from the following command:           ***
+#18 19.94 ***                                                                ***
+#18 19.94 ***       perl configdata.pm --dump                                ***
+#18 19.94 ***                                                                ***
+#18 19.94 ***   (If you are new to OpenSSL, you might want to consult the    ***
+#18 19.94 ***   'Troubleshooting' section in the INSTALL.md file first)      ***
+#18 19.94 ***                                                                ***
+#18 19.94 **********************************************************************
+#18 19.98 make[1]: Entering directory '/app/tmp/tmp.Pady3dD0dy/openssl-3.6.1'
+#18 19.98 /usr/bin/perl util/mkinstallvars.pl PREFIX=. BINDIR=apps APPLINKDIR=ms LIBDIR= INCLUDEDIR=include 
+"INCLUDEDIR=./include" ENGINESDIR=engines MODULESDIR=providers "VERSION=3.6.1" "LDLIBS=-ldl -pthread " > builddata.pm
+#18 19.98 /usr/bin/perl util/mkinstallvars.pl "PREFIX=/usr/local/opt/openssl@3.6.1" BINDIR=bin "LIBDIR=lib64" 
+"libdir=/usr/local/opt/openssl@3.6.1/lib64" INCLUDEDIR=include APPLINKDIR=include/openssl 
+"ENGINESDIR=/usr/local/opt/openssl@3.6.1/lib64/engines-3" "MODULESDIR=/usr/local/opt/openssl@3.6.1/lib64/ossl-modules" 
+"PKGCONFIGDIR=/usr/local/opt/openssl@3.6.1/lib64/pkgconfig" 
+"CMAKECONFIGDIR=/usr/local/opt/openssl@3.6.1/lib64/cmake/OpenSSL" "LDLIBS=-ldl -pthread " "VERSION=3.6.1" > 
+installdata.pm
+#18 19.99 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/crypto/bn_conf.h.in > 
+include/crypto/bn_conf.h
+#18 20.00 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/crypto/dso_conf.h.in > 
+include/crypto/dso_conf.h
+#18 20.00 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/asn1.h.in > 
+include/openssl/asn1.h
+#18 20.00 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/asn1t.h.in > 
+include/openssl/asn1t.h
+#18 20.00 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/bio.h.in > 
+include/openssl/bio.h
+#18 20.01 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/cmp.h.in > 
+include/openssl/cmp.h
+#18 20.03 DEBUG: all keys: APPLINKDIR, BINDIR, CMAKECONFIGDIR, ENGINESDIR, INCLUDEDIR, LDLIBS, LIBDIR, MODULESDIR, 
+PKGCONFIGDIR, PREFIX, VERSION, libdir
+#18 20.03 Use of uninitialized value in concatenation (.) or string at util/mkinstallvars.pl line 55.
+#18 20.03 DEBUG: LIBDIR = , libdir =  => Use of uninitialized value in concatenation (.) or string at 
+util/mkinstallvars.pl line 57.
+#18 20.03 LIBDIR = 
+#18 20.03 No value given for CMAKECONFIGDIR
+#18 20.03 No value given for PKGCONFIGDIR
+#18 20.03 No value given for libdir
+#18 20.03 DEBUG: PREFIX = . => PREFIX = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1
+#18 20.03 Use of uninitialized value in concatenation (.) or string at util/mkinstallvars.pl line 72.
+#18 20.03 DEBUG: libdir =  => Use of uninitialized value in concatenation (.) or string at util/mkinstallvars.pl line 
+75.
+#18 20.03 libdir = 
+#18 20.03 DEBUG: BINDIR = apps => BINDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1/apps, BINDIR_REL_PREFIX = apps
+#18 20.03 DEBUG: LIBDIR = Use of uninitialized value in print at util/mkinstallvars.pl line 91.
+#18 20.03  => Use of uninitialized value in concatenation (.) or string at util/mkinstallvars.pl line 108.
+#18 20.03 LIBDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1, LIBDIR_REL_PREFIX = 
+#18 20.03 DEBUG: INCLUDEDIR = [ include, ./include ] => INCLUDEDIR = [ /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1/include, 
+/app/tmp/tmp.Pady3dD0dy/openssl-3.6.1/include ], INCLUDEDIR_REL_PREFIX = [ include, ./include ]
+#18 20.03 DEBUG: APPLINKDIR = ms => APPLINKDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1/ms, APPLINKDIR_REL_PREFIX = ms
+#18 20.03 DEBUG: ENGINESDIR = engines => ENGINESDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1/engines, 
+ENGINESDIR_REL_LIBDIR = engines
+#18 20.03 DEBUG: MODULESDIR = providers => MODULESDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1/providers, 
+MODULESDIR_REL_LIBDIR = providers
+#18 20.03 DEBUG: PKGCONFIGDIR = . => PKGCONFIGDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1, PKGCONFIGDIR_REL_LIBDIR = .
+#18 20.03 DEBUG: CMAKECONFIGDIR = . => CMAKECONFIGDIR = /app/tmp/tmp.Pady3dD0dy/openssl-3.6.1, 
+CMAKECONFIGDIR_REL_LIBDIR = .
+#18 20.03 Use of uninitialized value in join or string at util/mkinstallvars.pl line 156.
+#18 20.04 DEBUG: all keys: APPLINKDIR, BINDIR, CMAKECONFIGDIR, ENGINESDIR, INCLUDEDIR, LDLIBS, LIBDIR, MODULESDIR, 
+PKGCONFIGDIR, PREFIX, VERSION, libdir
+#18 20.04 DEBUG: LIBDIR = lib64, libdir = /usr/local/opt/openssl@3.6.1/lib64 => LIBDIR = lib64
+#18 20.04 DEBUG: PREFIX = /usr/local/opt/openssl@3.6.1 => PREFIX = /usr/local/opt/openssl@3.6.1
+#18 20.04 DEBUG: libdir = /usr/local/opt/openssl@3.6.1/lib64 => libdir = /usr/local/opt/openssl@3.6.1/lib64
+#18 20.04 DEBUG: BINDIR = bin => BINDIR = /usr/local/opt/openssl@3.6.1/bin, BINDIR_REL_PREFIX = bin
+#18 20.04 DEBUG: LIBDIR = lib64 => LIBDIR = /usr/local/opt/openssl@3.6.1/lib64, LIBDIR_REL_PREFIX = lib64
+#18 20.04 DEBUG: INCLUDEDIR = include => INCLUDEDIR = /usr/local/opt/openssl@3.6.1/include, INCLUDEDIR_REL_PREFIX = 
+include
+#18 20.04 DEBUG: APPLINKDIR = include/openssl => APPLINKDIR = /usr/local/opt/openssl@3.6.1/include/openssl, 
+APPLINKDIR_REL_PREFIX = include/openssl
+#18 20.04 DEBUG: ENGINESDIR = /usr/local/opt/openssl@3.6.1/lib64/engines-3 => ENGINESDIR = 
+/usr/local/opt/openssl@3.6.1/lib64/engines-3, ENGINESDIR_REL_LIBDIR = engines-3
+#18 20.04 DEBUG: MODULESDIR = /usr/local/opt/openssl@3.6.1/lib64/ossl-modules => MODULESDIR = 
+/usr/local/opt/openssl@3.6.1/lib64/ossl-modules, MODULESDIR_REL_LIBDIR = ossl-modules
+#18 20.04 DEBUG: PKGCONFIGDIR = /usr/local/opt/openssl@3.6.1/lib64/pkgconfig => PKGCONFIGDIR = 
+/usr/local/opt/openssl@3.6.1/lib64/pkgconfig, PKGCONFIGDIR_REL_LIBDIR = pkgconfig
+#18 20.04 DEBUG: CMAKECONFIGDIR = /usr/local/opt/openssl@3.6.1/lib64/cmake/OpenSSL => CMAKECONFIGDIR = 
+/usr/local/opt/openssl@3.6.1/lib64/cmake/OpenSSL, CMAKECONFIGDIR_REL_LIBDIR = cmake/OpenSSL
+#18 20.04 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/cms.h.in > 
+include/openssl/cms.h
+#18 20.05 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/comp.h.in > 
+include/openssl/comp.h
+#18 20.34 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/conf.h.in > 
+include/openssl/conf.h
+#18 20.35 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+include/openssl/core_names.h.in > include/openssl/core_names.h
+#18 20.36 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/crmf.h.in > 
+include/openssl/crmf.h
+#18 20.39 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/crypto.h.in > 
+include/openssl/crypto.h
+#18 20.39 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/ct.h.in > 
+include/openssl/ct.h
+#18 20.40 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/err.h.in > 
+include/openssl/err.h
+#18 20.40 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/ess.h.in > 
+include/openssl/ess.h
+#18 20.42 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/fipskey.h.in > 
+include/openssl/fipskey.h
+#18 20.63 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/lhash.h.in > 
+include/openssl/lhash.h
+#18 20.68 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/ocsp.h.in > 
+include/openssl/ocsp.h
+#18 20.69 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/opensslv.h.in > 
+include/openssl/opensslv.h
+#18 20.69 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/pkcs12.h.in > 
+include/openssl/pkcs12.h
+#18 20.72 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/pkcs7.h.in > 
+include/openssl/pkcs7.h
+#18 20.73 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/safestack.h.in > 
+include/openssl/safestack.h
+#18 20.75 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/srp.h.in > 
+include/openssl/srp.h
+#18 20.78 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/ssl.h.in > 
+include/openssl/ssl.h
+#18 20.94 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/ui.h.in > 
+include/openssl/ui.h
+#18 20.99 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/x509.h.in > 
+include/openssl/x509.h
+#18 21.00 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/x509_acert.h.in > 
+include/openssl/x509_acert.h
+#18 21.02 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/x509_vfy.h.in > 
+include/openssl/x509_vfy.h
+#18 21.03 /usr/bin/perl "-I." "-Mconfigdata" "util/dofile.pl" "-oMakefile" include/openssl/x509v3.h.in > 
+include/openssl/x509v3.h
+#18 21.05 /usr/bin/perl "-I." "-Mconfigdata" "-Mbuilddata" "util/dofile.pl" "-oMakefile" 
+exporters/pkg-config/libcrypto.pc.in > libcrypto.pc
+#18 21.10 /usr/bin/perl "-I." "-Mconfigdata" "-Mbuilddata" "util/dofile.pl" "-oMakefile" 
+exporters/pkg-config/libssl.pc.in > libssl.pc
+#18 21.18 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/asymciphers/rsa_enc.c.in > providers/implementations/asymciphers/rsa_enc.c
+#18 21.32 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/asymciphers/sm2_enc.c.in > providers/implementations/asymciphers/sm2_enc.c
+#18 21.38 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/ciphers/cipher_chacha20_poly1305.c.in > 
+providers/implementations/ciphers/cipher_chacha20_poly1305.c
+#18 21.43 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/ciphers/ciphercommon.c.in > providers/implementations/ciphers/ciphercommon.c
+#18 21.45 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/ciphers/ciphercommon_ccm.c.in > providers/implementations/ciphers/ciphercommon_ccm.c
+#18 21.56 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/ciphers/ciphercommon_gcm.c.in > providers/implementations/ciphers/ciphercommon_gcm.c
+#18 21.62 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/digests/blake2_prov.c.in > providers/implementations/digests/blake2_prov.c
+#18 21.67 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/digests/digestcommon.c.in > providers/implementations/digests/digestcommon.c
+#18 21.72 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/digests/sha3_prov.c.in > providers/implementations/digests/sha3_prov.c
+#18 21.77 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/decode_der2key.c.in > providers/implementations/encode_decode/decode_der2key.c
+#18 21.78 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/decode_epki2pki.c.in > 
+providers/implementations/encode_decode/decode_epki2pki.c
+#18 21.82 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/decode_pem2der.c.in > providers/implementations/encode_decode/decode_pem2der.c
+#18 21.83 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/decode_pvk2key.c.in > providers/implementations/encode_decode/decode_pvk2key.c
+#18 21.89 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/decode_spki2typespki.c.in > 
+providers/implementations/encode_decode/decode_spki2typespki.c
+#18 21.96 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/encode_key2any.c.in > providers/implementations/encode_decode/encode_key2any.c
+#18 22.02 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/encode_decode/encode_key2ms.c.in > providers/implementations/encode_decode/encode_key2ms.c
+#18 22.04 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/exchange/dh_exch.c.in > providers/implementations/exchange/dh_exch.c
+#18 22.10 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/exchange/ecdh_exch.c.in > providers/implementations/exchange/ecdh_exch.c
+#18 22.15 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/exchange/ecx_exch.c.in > providers/implementations/exchange/ecx_exch.c
+#18 22.17 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/include/prov/blake2_params.inc.in > providers/implementations/include/prov/blake2_params.inc
+#18 22.20 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/argon2.c.in > providers/implementations/kdfs/argon2.c
+#18 22.20 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/hkdf.c.in > providers/implementations/kdfs/hkdf.c
+#18 22.27 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/hmacdrbg_kdf.c.in > providers/implementations/kdfs/hmacdrbg_kdf.c
+#18 22.32 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/kbkdf.c.in > providers/implementations/kdfs/kbkdf.c
+#18 22.41 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/krb5kdf.c.in > providers/implementations/kdfs/krb5kdf.c
+#18 22.42 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/pbkdf1.c.in > providers/implementations/kdfs/pbkdf1.c
+#18 22.51 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/pbkdf2.c.in > providers/implementations/kdfs/pbkdf2.c
+#18 22.54 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/pkcs12kdf.c.in > providers/implementations/kdfs/pkcs12kdf.c
+#18 22.55 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/pvkkdf.c.in > providers/implementations/kdfs/pvkkdf.c
+#18 29.84 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/scrypt.c.in > providers/implementations/kdfs/scrypt.c
+#18 29.85 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/sshkdf.c.in > providers/implementations/kdfs/sshkdf.c
+#18 29.86 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/sskdf.c.in > providers/implementations/kdfs/sskdf.c
+#18 29.93 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/tls1_prf.c.in > providers/implementations/kdfs/tls1_prf.c
+#18 30.02 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kdfs/x942kdf.c.in > providers/implementations/kdfs/x942kdf.c
+#18 30.06 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kem/ec_kem.c.in > providers/implementations/kem/ec_kem.c
+#18 30.07 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kem/ecx_kem.c.in > providers/implementations/kem/ecx_kem.c
+#18 22.61 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kem/ml_kem_kem.c.in > providers/implementations/kem/ml_kem_kem.c
+#18 22.63 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/kem/rsa_kem.c.in > providers/implementations/kem/rsa_kem.c
+#18 22.72 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/ecx_kmgmt.c.in > providers/implementations/keymgmt/ecx_kmgmt.c
+#18 22.80 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/lms_kmgmt.c.in > providers/implementations/keymgmt/lms_kmgmt.c
+#18 22.82 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/ml_dsa_kmgmt.c.in > providers/implementations/keymgmt/ml_dsa_kmgmt.c
+#18 22.96 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/ml_kem_kmgmt.c.in > providers/implementations/keymgmt/ml_kem_kmgmt.c
+#18 22.99 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/mlx_kmgmt.c.in > providers/implementations/keymgmt/mlx_kmgmt.c
+#18 23.07 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/slh_dsa_kmgmt.c.in > providers/implementations/keymgmt/slh_dsa_kmgmt.c
+#18 23.15 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/keymgmt/template_kmgmt.c.in > providers/implementations/keymgmt/template_kmgmt.c
+#18 23.20 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/macs/cmac_prov.c.in > providers/implementations/macs/cmac_prov.c
+#18 23.23 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/macs/gmac_prov.c.in > providers/implementations/macs/gmac_prov.c
+#18 23.33 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/macs/hmac_prov.c.in > providers/implementations/macs/hmac_prov.c
+#18 23.42 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/macs/kmac_prov.c.in > providers/implementations/macs/kmac_prov.c
+#18 23.47 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/macs/poly1305_prov.c.in > providers/implementations/macs/poly1305_prov.c
+#18 23.59 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/macs/siphash_prov.c.in > providers/implementations/macs/siphash_prov.c
+#18 23.62 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/drbg_ctr.c.in > providers/implementations/rands/drbg_ctr.c
+#18 23.76 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/drbg_hash.c.in > providers/implementations/rands/drbg_hash.c
+#18 23.78 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/drbg_hmac.c.in > providers/implementations/rands/drbg_hmac.c
+#18 23.80 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/fips_crng_test.c.in > providers/implementations/rands/fips_crng_test.c
+#18 23.85 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/seed_src.c.in > providers/implementations/rands/seed_src.c
+#18 23.96 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/seed_src_jitter.c.in > providers/implementations/rands/seed_src_jitter.c
+#18 23.98 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/rands/test_rng.c.in > providers/implementations/rands/test_rng.c
+#18 24.09 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/dsa_sig.c.in > providers/implementations/signature/dsa_sig.c
+#18 24.10 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/ecdsa_sig.c.in > providers/implementations/signature/ecdsa_sig.c
+#18 24.15 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/eddsa_sig.c.in > providers/implementations/signature/eddsa_sig.c
+#18 24.21 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/ml_dsa_sig.c.in > providers/implementations/signature/ml_dsa_sig.c
+#18 24.32 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/rsa_sig.c.in > providers/implementations/signature/rsa_sig.c
+#18 24.35 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/slh_dsa_sig.c.in > providers/implementations/signature/slh_dsa_sig.c
+#18 24.42 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/signature/sm2_sig.c.in > providers/implementations/signature/sm2_sig.c
+#18 24.44 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/skeymgmt/generic.c.in > providers/implementations/skeymgmt/generic.c
+#18 24.52 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/storemgmt/file_store.c.in > providers/implementations/storemgmt/file_store.c
+#18 24.60 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/storemgmt/file_store_any2obj.c.in > providers/implementations/storemgmt/file_store_any2obj.c
+#18 24.73 /usr/bin/perl "-I." "-Iutil/perl" "-Mconfigdata" "-MOpenSSL::paramnames" "util/dofile.pl" "-oMakefile" 
+providers/implementations/storemgmt/winstore_store.c.in > providers/implementations/storemgmt/winstore_store.c
+#18 24.83 /usr/bin/perl "-I." "-Mconfigdata" "-Mbuilddata" "util/dofile.pl" "-oMakefile" 
+exporters/cmake/OpenSSLConfig.cmake.in > OpenSSLConfig.cmake
+#18 24.88 /usr/bin/perl "-I." "-Mconfigdata" "-Minstalldata" "util/dofile.pl" "-oMakefile" 
+exporters/cmake/OpenSSLConfig.cmake.in > exporters/OpenSSLConfig.cmake
+#18 24.95 /usr/bin/perl "-I." "-Mconfigdata" "-Minstalldata" "util/dofile.pl" "-oMakefile" 
+exporters/pkg-config/libcrypto.pc.in > exporters/libcrypto.pc
+#18 25.01 /usr/bin/perl "-I." "-Mconfigdata" "-Minstalldata" "util/dofile.pl" "-oMakefile" 
+exporters/pkg-config/libssl.pc.in > exporters/libssl.pc

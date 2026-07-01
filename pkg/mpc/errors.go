@@ -209,6 +209,11 @@ func isKeyShareOperation(op string) bool {
 		"SchnorrMPSignAC",
 		"TDH2PartialDecrypt":
 		return true
+	case "HDKeysetECDSA2PDKG",
+		"HDKeysetECDSA2PRefresh",
+		"HDKeysetECDSA2PDeriveECDSA2PKeys",
+		"HDKeysetECDSA2PExtractRootPublicKeyCompressed":
+		return true
 	default:
 		return false
 	}

@@ -1,10 +1,29 @@
+# Ignore git and common
 .git
-.idea
-.vscode
-vendor
-third_party/cb-mpc/build
-third_party/cb-mpc/lib
-*.exe
-*.o
-*.a
-bin/
+.gitignore
+*.md
+**/*.md
+Dockerfile*
+docker-compose*
+.dockerignore
+LICENSE*
+CHANGELOG*
+
+# OS
+**/.DS_Store
+Thumbs.db
+
+# Large non-essential for image build
+third_party/cb-mpc/docs/
+third_party/cb-mpc/tests/dudect/
+third_party/cb-mpc/vendors/github-action-benchmark/
+third_party/cb-mpc/vendors/google-benchmark/docs/
+third_party/cb-mpc/vendors/googletest/docs/
+
+# Unneeded for linux docker build
+protoc/bin/protoc.exe
+# scripts/ are needed early for cpp build - do not ignore
+# scripts/**/*.sh
+
+# Keep necessary scripts, third_party files for C++ build
+# Only ignore the heaviest junk
