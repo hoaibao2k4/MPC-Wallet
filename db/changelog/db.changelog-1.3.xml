@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
+
+    <changeSet id="1.3-1" author="system">
+        <addColumn tableName="wallets">
+            <column name="curve_type" type="VARCHAR(20)" defaultValue="secp256k1"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="1.3-2" author="system">
+        <addColumn tableName="server_keys">
+            <column name="curve_type" type="VARCHAR(20)" defaultValue="secp256k1"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="1.3-3" author="system">
+        <modifyDataType tableName="wallets" columnName="address" newDataType="VARCHAR(255)"/>
+    </changeSet>
+
+</databaseChangeLog>

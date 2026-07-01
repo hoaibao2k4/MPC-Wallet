@@ -1,0 +1,10 @@
+.git
+.idea
+.vscode
+vendor
+third_party/cb-mpc/build
+third_party/cb-mpc/lib
+*.exe
+*.o
+*.a
+bin/

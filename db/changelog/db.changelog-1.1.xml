@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
+
+    <changeSet id="2" author="antigravity">
+        <!-- 1. Drop foreign key first (required before dropping PK in MySQL) -->
+        <dropForeignKeyConstraint baseTableName="server_keys" constraintName="fk_server_keys_wallet"/>
+
+        <!-- 2. Add node_id column -->
+        <addColumn tableName="server_keys">
+            <column name="node_id" type="varchar(50)" defaultValue="server">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <!-- 3. Add share_id column -->
+        <addColumn tableName="server_keys">
+            <column name="share_id" type="varchar(36)" defaultValue="default">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <!-- 4. Add session_id column -->
+        <addColumn tableName="server_keys">
+            <column name="session_id" type="varbinary(255)"/>
+        </addColumn>
+
+        <!-- 5. Drop old primary key -->
+        <dropPrimaryKey tableName="server_keys"/>
+
+        <!-- 6. Add new composite primary key (wallet_id, share_id) -->
+        <addPrimaryKey tableName="server_keys" columnNames="wallet_id, share_id" constraintName="pk_server_keys"/>
+
+        <!-- 7. Re-add the foreign key constraint -->
+        <addForeignKeyConstraint
+            baseTableName="server_keys"
+            baseColumnNames="wallet_id"
+            constraintName="fk_server_keys_wallet"
+            referencedTableName="wallets"
+            referencedColumnNames="id"/>
+    </changeSet>
+</databaseChangeLog>

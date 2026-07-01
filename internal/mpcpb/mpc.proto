@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package mpcpb;
+option go_package = "./mpcpb";
+
+// MPCRequest được gửi từ client để khởi tạo 1 session (Tạo ví hoặc Ký)
+message MPCRequest {
+    string user_id = 1;
+    string session_type = 2; // "DKG" (Tạo ví) hoặc "SIGN" (Ký)
+    bytes msg_hash = 3;      // Hash của giao dịch ETH (Chỉ dùng khi SIGN)
+}
+
+// MPCMessage đại diện cho 1 gói tin trong quá trình MPC
+message MPCMessage {
+    int32 sender = 1;
+    int32 receiver = 2;
+    bytes data = 3;
+
+    // Dùng ở tin nhắn ĐẦU TIÊN để báo cho Server biết Client muốn làm gì
+    MPCRequest request = 4;
+}
+
+// Service định nghĩa luồng gRPC
+service MPCService {
+    // Luồng dữ liệu 2 chiều cho phép truyền tải gói tin MPC thời gian thực
+    rpc SessionStream(stream MPCMessage) returns (stream MPCMessage);
+}

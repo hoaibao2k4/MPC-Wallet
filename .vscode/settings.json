@@ -1,0 +1,7 @@
+{
+  "go.toolsEnvVars": {
+    "CGO_ENABLED": "1",
+    "CGO_CFLAGS": "-IC:/Users/pc/Desktop/mpc-project/third_party/cb-mpc/include",
+    "CGO_LDFLAGS": "-LC:/Users/pc/Desktop/mpc-project/third_party/cb-mpc/build/install/public/lib"
+  }
+}
